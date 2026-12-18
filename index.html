@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz — Banco de Dados II · IFMA Campus Pinheiro</title>
+<style>
+:root{--ink:#1f2937;--muted:#6b7280;--green:#0f6b3a;--greenbg:#e8f3ec;--line:#d1d5db;--bg:#f6f7f8;--card:#fff;--bad:#b42318;--badbg:#fdecea;--ok:#0f6b3a;--okbg:#e6f4ea;--code:#f3f4f6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+header{background:var(--green);color:#fff;padding:14px 20px}
+header b{font-size:17px} header span{opacity:.85;font-size:14px;margin-left:8px}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin-bottom:16px}
+h1{font-size:22px;margin:0 0 6px} h2{font-size:18px;margin:0 0 10px}
+p{margin:8px 0}
+.muted{color:var(--muted);font-size:14px}
+label{display:block;font-weight:600;margin:14px 0 4px}
+input{width:100%;padding:10px 12px;font-size:16px;border:1px solid var(--line);border-radius:8px}
+input:focus{outline:2px solid var(--green);border-color:var(--green)}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--green);color:#fff;border:0;border-radius:8px;padding:11px 20px;font-weight:600}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sec{background:#fff;color:var(--green);border:1px solid var(--green)}
+.err{color:var(--bad);font-size:14px;margin-top:8px;min-height:20px}
+.bar{height:8px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;background:var(--green);width:0;transition:width .25s}
+.meta{display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
+.tag{display:inline-block;background:var(--greenbg);color:var(--green);font-weight:600;font-size:13px;border-radius:99px;padding:2px 10px;margin-bottom:8px}
+pre,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;font-size:13px;line-height:1.45;margin:10px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre code{background:none;padding:0}
+code.blk{display:block;white-space:pre;overflow-x:auto;background:none;padding:0;font-size:13px}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:10px 14px;color:var(--ink)}
+.opt:hover:not([disabled]){border-color:var(--green);background:#f7fbf8}
+.opt[disabled]{cursor:default}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt.dim{opacity:.6}
+.fb{margin-top:14px;border-left:4px solid var(--green);background:var(--greenbg);border-radius:0 8px 8px 0;padding:10px 14px}
+.fb.bad{border-color:var(--bad);background:var(--badbg)}
+.fb b.t{display:block;margin-bottom:2px}
+.score{font-size:44px;font-weight:700;color:var(--green);line-height:1.1}
+.code{font:700 22px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.5px;background:var(--code);border:1px dashed var(--green);border-radius:8px;padding:12px 14px;text-align:center;user-select:all;word-break:break-all}
+.rev{border-top:1px solid var(--line);padding:12px 0}
+.rev:first-child{border-top:0}
+.hide{display:none}
+footer{max-width:760px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:13px}
+@media (max-width:520px){.card{padding:16px}}
+</style>
+</head>
+<body>
+<header><b>Quiz de Banco de Dados II</b><span>IFMA — Campus Pinheiro</span></header>
+<main>
+
+<section id="s-start" class="card">
+  <h1>Quiz: segurança, transações e consultas</h1>
+  <p>24 perguntas de interpretação, em 3 blocos (segurança e integridade, transações, consultas com JOIN). Você recebe a resposta certa logo depois de cada pergunta e, no final, um <b>código de resultado</b> para entregar ao professor.</p>
+  <p class="muted">Tempo estimado: 40 a 60 minutos. Algumas perguntas usam números da SUA matrícula, e a ordem das perguntas e das alternativas muda de aluno para aluno. Cada pergunta só pode ser respondida uma vez.</p>
+  <label for="nome">Nome completo</label>
+  <input id="nome" autocomplete="off" placeholder="Seu nome completo">
+  <label for="dig">2 últimos dígitos da matrícula (00 a 99)</label>
+  <input id="dig" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="07">
+  <label for="turma">Turma</label>
+  <input id="turma" autocomplete="off" placeholder="Ex.: 3º Informática">
+  <p class="muted">O mesmo nome e os mesmos dígitos geram o mesmo quiz. Se escrever diferente na entrega, o código não confere.</p>
+  <div class="err" id="err"></div>
+  <button class="btn" id="go">Começar</button>
+</section>
+
+<section id="s-quiz" class="hide">
+  <div class="meta"><span id="m-part"></span><span id="m-count"></span></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="card" id="q"></div>
+  <div style="text-align:right"><button class="btn hide" id="next">Próxima</button></div>
+</section>
+
+<section id="s-end" class="hide">
+  <div class="card">
+    <h2>Resultado</h2>
+    <div class="score" id="r-score"></div>
+    <p id="r-sub" class="muted"></p>
+    <p>Seu código de resultado (entregue ao professor exatamente assim, junto com o nome que você digitou):</p>
+    <div class="code" id="r-code"></div>
+    <p class="muted" id="r-who"></p>
+    <p><button class="btn sec" id="copy">Copiar código</button></p>
+  </div>
+  <div class="card"><h2>Revisão das perguntas que você errou</h2><div id="r-rev"></div></div>
+</section>
+</main>
+<footer>Esta página não envia nenhum dado para servidor: nome, notas e respostas ficam só no seu navegador. O código de resultado é calculado aqui mesmo.</footer>
+
+<script>
+/* ======================= NÚCLEO (igual em verificar.html) ======================= */
+var SALT='ifma-pinheiro-bd2-2026';
+function cyrb53(str,seed){seed=seed||0;var h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(var i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}
+ h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0);}
+function norm(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();}
+function pad2(n){return (n<10?'0':'')+n;}
+function makeCode(nome,dig,score){var h=cyrb53(SALT+'|'+norm(nome)+'|'+pad2(dig)+'|'+score).toString(36).toUpperCase();return 'BD2-'+pad2(dig)+'-'+h.slice(-7).padStart(7,'0');}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function shuffle(arr,rnd){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(rnd()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+/* ======================= PERGUNTAS ======================= */
+function ctxFor(d){
+  var c1=1000+10*d,c2=500+5*d,kit=300+10.5*d;
+  return {d:d,c1:c1,c2:c2,canc:6166+10*d,kit:kit,media:(38725+10.5*d)/51,kitEntra:d>=45,hw:4245+10*d,hwEntra:(4245+10*d)>4500};
+}
+function m(v){return v.toFixed(2);}
+function brl(v){return 'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function O(t,ok){return {t:t,ok:!!ok};}
+function BANK(x){
+  var c1=x.c1,c2=x.c2;
+  var P1=[
+  {stem:'Você executou o comando abaixo para inspecionar o usuário <code>estagiario</code> da loja:',
+   out:"SHOW GRANTS FOR 'estagiario'@'%';\n\nGRANT ALL PRIVILEGES ON *.* TO `estagiario`@`%` WITH GRANT OPTION",
+   q:'Qual é o problema mais grave nessa permissão?',
+   o:[O('Ele tem poder total sobre todos os bancos do servidor e ainda pode repassar esse poder a outros usuários.',1),O('O nome do usuário deveria estar em maiúsculas.'),O('Falta uma senha, porque o comando não mostra a senha.'),O('O banco <code>tech_pinheiro</code> não aparece na lista, então ele não consegue acessá-lo.')],
+   why:'<code>ALL PRIVILEGES ON *.*</code> vale para todos os bancos, e <code>WITH GRANT OPTION</code> permite que ele conceda os mesmos poderes a terceiros. Para um estagiário, o correto é o menor privilégio possível.'},
+  {stem:'Ao testar o banco, o MySQL aceitou este comando sem reclamar:',
+   out:"INSERT INTO produtos (nome, categoria, preco, estoque)\nVALUES ('Cabo HDMI', 'Perifericos', -50.00, 10);\n\nQuery OK, 1 row affected",
+   q:'Por que um preço negativo foi aceito?',
+   o:[O('Porque nenhuma regra do banco proíbe: a coluna é <code>DECIMAL</code> e não há <code>CHECK (preco &gt; 0)</code>.',1),O('Porque o MySQL só valida preços quando o comando vem do Workbench.'),O('Porque o usuário root ignora os tipos das colunas.'),O('Porque o <code>INSERT</code> não passou por uma view.')],
+   why:'O tipo <code>DECIMAL</code> só garante o formato numérico. Quem impede valores sem sentido é uma restrição como <code>CHECK</code>, que o banco antigo não tinha.'},
+  {stem:'Um colega criou uma role e a concedeu ao estagiário. Na sessão do estagiário, o resultado foi:',
+   out:"SELECT CURRENT_ROLE();\n+----------------+\n| CURRENT_ROLE() |\n+----------------+\n| NONE           |\n+----------------+\n\nSELECT * FROM tech_pinheiro.vw_clientes_publico WHERE id_cliente = 1001;\nERROR 1142 (42000): SELECT command denied to user 'estagiario'@'localhost'\nfor table 'vw_clientes_publico'",
+   q:'Por que o acesso foi negado se o <code>GRANT</code> da role foi executado?',
+   o:[O('A role foi concedida, mas não está ativa na sessão: roles não são ativadas por padrão.',1),O('O <code>GRANT</code> da role só vale depois de reiniciar o servidor MySQL.'),O('A view <code>vw_clientes_publico</code> não existe.'),O('O estagiário precisa de <code>FLUSH PRIVILEGES</code> antes de qualquer consulta.')],
+   why:'O <code>CURRENT_ROLE()</code> retornou <code>NONE</code>: a role existe, mas ninguém a ativou nessa sessão. A solução é ativá-la na sessão (<code>SET ROLE</code>) ou deixá-la como padrão (<code>SET DEFAULT ROLE</code>).'},
+  {stem:'O estagiário continua conectado e você quer que a role funcione <b>agora</b>, nessa mesma sessão, sem reconectar.',
+   q:'Qual comando faz isso?',
+   o:[O("<code>SET ROLE 'role_consulta';</code>",1),O('<code>FLUSH PRIVILEGES;</code>'),O("<code>SET DEFAULT ROLE 'role_consulta' TO 'estagiario'@'localhost';</code>"),O("<code>GRANT 'role_consulta' TO 'estagiario'@'localhost';</code> de novo")],
+   why:'<code>SET ROLE</code> ativa a role só na sessão atual. O <code>SET DEFAULT ROLE</code> define o padrão para as próximas conexões, e repetir o <code>GRANT</code> ou rodar <code>FLUSH PRIVILEGES</code> não ativa a role.'},
+  {stem:'O professor (root) executou <code>SET DEFAULT ROLE \'role_consulta\' TO \'estagiario\'@\'localhost\';</code>. O estagiário, que já estava conectado, repete o <code>SELECT</code> na mesma aba.',
+   q:'O que acontece?',
+   o:[O('Continua negado (Error 1142) até ele reconectar ou usar <code>SET ROLE</code>.',1),O('Passa a funcionar na hora, em todas as sessões abertas.'),O('O MySQL derruba a conexão e reconecta sozinho.'),O('O comando do root é cancelado porque o estagiário está conectado.')],
+   why:'O papel padrão vale para <b>novas</b> conexões. Quem já estava conectado precisa reconectar ou ativar a role na própria sessão.'},
+  {stem:'Depois de recriar as regras de integridade, dois comandos falharam com estas mensagens:',
+   out:"ERROR 3819 (HY000): Check constraint 'chk_preco_positivo' is violated.\n\nERROR 1062 (23000): Duplicate entry '10000000001'\nfor key 'clientes.uq_clientes_cpf'",
+   q:'Que tipo de restrição está por trás de cada erro?',
+   o:[O('3819 vem de um <code>CHECK</code>; 1062 vem de um <code>UNIQUE</code>.',1),O('3819 vem de um <code>UNIQUE</code>; 1062 vem de um <code>CHECK</code>.'),O('Os dois vêm de <code>FOREIGN KEY</code>.'),O('3819 vem de <code>NOT NULL</code>; 1062 vem de <code>AUTO_INCREMENT</code>.')],
+   why:'O nome das restrições entrega: <code>chk_preco_positivo</code> é um <code>CHECK</code> (valor inválido), e <code>uq_clientes_cpf</code> é um <code>UNIQUE</code> (valor repetido).'},
+  {stem:'O estagiário só precisa consultar <b>nome, cidade e estado</b> dos clientes, sem ver CPF nem salário.',
+   q:'Qual concessão segue o princípio do menor privilégio?',
+   o:[O("<code>GRANT SELECT ON tech_pinheiro.vw_clientes_publico TO 'role_consulta';</code> (uma view sem as colunas sensíveis)",1),O("<code>GRANT ALL PRIVILEGES ON tech_pinheiro.* TO 'role_consulta';</code>"),O("<code>GRANT SELECT ON *.* TO 'role_consulta';</code>"),O("<code>GRANT SELECT ON tech_pinheiro.clientes TO 'role_consulta';</code>")],
+   why:'A view mostra só as colunas liberadas. Dar <code>SELECT</code> na tabela <code>clientes</code> exporia CPF e salário, e as outras opções dão poder demais.'},
+  {stem:'Para apagar o produto inválido, o Workbench recusou o comando:',
+   out:"DELETE FROM produtos WHERE preco <= 0;\n\nError Code: 1175. You are using safe update mode and you tried to update a table\nwithout a WHERE that uses a KEY column.",
+   q:'Qual é a solução correta?',
+   o:[O('Apagar usando a chave primária no <code>WHERE</code>, por exemplo <code>WHERE id_produto = 52</code>.',1),O('Desligar o Safe Update Mode nas preferências do Workbench.'),O('Trocar <code>DELETE</code> por <code>TRUNCATE TABLE produtos</code>.'),O('Rodar <code>SET FOREIGN_KEY_CHECKS = 0</code>.')],
+   why:'O Safe Update Mode está protegendo você de um <code>DELETE</code> amplo. Apagar pela chave primária resolve sem remover a proteção, e <code>TRUNCATE</code> apagaria a tabela inteira.'}
+  ];
+  var P3=[
+  {stem:'Sua Conta 1 começa com <b>'+brl(c1)+'</b> e a Conta 2 com <b>'+brl(c2)+'</b>. Você executa, sem transação e com autocommit:',
+   out:"UPDATE contas_loja SET saldo = saldo - 300.00 WHERE id_conta = 1;\nUPDATE contas_lojaa SET saldo = saldo + 300.00 WHERE id_conta = 2;\n\nERROR 1146 (42S02): Table 'tech_pinheiro.contas_lojaa' doesn't exist",
+   q:'Como ficam os saldos depois do erro?',
+   o:[O('Conta 1 = '+m(c1-300)+' e Conta 2 = '+m(c2),1),O('Conta 1 = '+m(c1)+' e Conta 2 = '+m(c2)+' (o MySQL desfaz tudo sozinho)'),O('Conta 1 = '+m(c1-300)+' e Conta 2 = '+m(c2+300)),O('Conta 1 = '+m(c1)+' e Conta 2 = '+m(c2-300))],
+   why:'O primeiro <code>UPDATE</code> já foi confirmado (autocommit) e o segundo falhou. Os R$ 300,00 saíram da Conta 1 e não entraram em lugar nenhum.'},
+  {stem:'Uma transferência de R$ 300,00 sem transação retirou o dinheiro da Conta 1, mas falhou antes de depositá-lo na Conta 2.',
+   q:'Qual propriedade ACID foi violada?',
+   o:[O('Atomicidade: a operação foi feita pela metade.',1),O('Consistência, porque o banco ficou fora do ar.'),O('Isolamento, porque duas pessoas usaram o banco.'),O('Durabilidade, porque o dado foi perdido depois do commit.')],
+   why:'Atomicidade significa "tudo ou nada". Uma transferência precisa estar dentro de <code>START TRANSACTION ... COMMIT</code> para que, em caso de erro, nada seja aplicado.'},
+  {stem:'Para ver o Dirty Read ao vivo, você precisa de <b>duas sessões independentes</b> no MySQL Workbench. Um colega abriu uma segunda aba de SQL com <code>Ctrl + T</code>.',
+   q:'Por que isso não serve para o experimento?',
+   o:[O('Essa aba reutiliza a mesma conexão: é a mesma sessão e a mesma transação.',1),O('<code>Ctrl + T</code> abre uma conexão sem acesso ao banco.'),O('As abas abertas com <code>Ctrl + T</code> só aceitam <code>SELECT</code>.'),O('O Workbench não permite abrir uma segunda aba.')],
+   why:'Para ter duas sessões, abra uma nova conexão pela tela Home. Confirme com <code>SELECT CONNECTION_ID();</code> em cada aba: os números precisam ser diferentes.'},
+  {stem:'A Aba 1 executou <code>UPDATE contas_loja SET saldo = 999999.00 WHERE id_conta = 1;</code> <b>sem COMMIT</b>. A Aba 2, em <code>READ UNCOMMITTED</code>, leu 999999.00. Em seguida, a Aba 1 fez <code>ROLLBACK</code>.',
+   q:'O que há de errado com a leitura da Aba 2?',
+   o:[O('Ela leu um valor que nunca foi confirmado e que deixou de existir: isso é uma leitura suja (Dirty Read).',1),O('Nada: o valor lido era definitivo.'),O('A Aba 2 deveria ter feito <code>COMMIT</code> antes de ler.'),O('O <code>ROLLBACK</code> deveria ter mantido o 999999.00.')],
+   why:'Em um sistema bancário, alguém poderia aprovar um pagamento com base num saldo que foi desfeito logo depois. O nível <code>READ UNCOMMITTED</code> permite isso.'},
+  {stem:'Sua Conta 1 está com <b>'+brl(c1)+'</b>. A Aba 1 muda o saldo para 999999.00 sem confirmar. A Aba 2, no nível de isolamento <b>padrão do MySQL (REPEATABLE READ)</b>, lê a Conta 1.',
+   q:'Que valor a Aba 2 enxerga?',
+   o:[O(m(c1)+' (o valor confirmado)',1),O('999999.00'),O(m(c1-300)),O('Nada: a consulta fica travada até a Aba 1 confirmar.')],
+   why:'No <code>REPEATABLE READ</code> (e também no <code>READ COMMITTED</code>), uma sessão só vê dados confirmados. Só o <code>READ UNCOMMITTED</code> enxerga o 999999.00.'},
+  {stem:'Depois de uma transferência de R$ 300,00 já confirmada, suas contas estão em <b>'+m(c1-300)+'</b> e <b>'+m(c2+300)+'</b>. Dentro de uma transação, você transfere R$ 5.000,00 da Conta 1 para a Conta 2 e consulta:',
+   out:"START TRANSACTION;\nUPDATE contas_loja SET saldo = saldo - 5000.00 WHERE id_conta = 1;\nUPDATE contas_loja SET saldo = saldo + 5000.00 WHERE id_conta = 2;\nSELECT * FROM contas_loja;\n\n| id_conta | saldo                  |\n|        1 | "+m(c1-5300).padStart(10)+"            |\n|        2 | "+m(c2+5300).padStart(10)+"            |",
+   q:'O que esse resultado mostra?',
+   o:[O('Usar transação não valida regras de negócio: o saldo negativo foi aceito porque o banco não tem um <code>CHECK (saldo &gt;= 0)</code>.',1),O('É um defeito do MySQL com valores altos dentro de transações.'),O('O saldo só pode ficar negativo porque faltou o <code>COMMIT</code>.'),O('Isso é normal: contas bancárias aceitam qualquer saldo.')],
+   why:'A transação garante o "tudo ou nada", não que o valor faça sentido. A regra precisa existir no banco, por exemplo <code>ALTER TABLE contas_loja ADD CONSTRAINT chk_saldo_nao_negativo CHECK (saldo &gt;= 0);</code>.'},
+  {stem:'Com o <code>CHECK (saldo &gt;= 0)</code> criado, você repete a transferência de R$ 5.000,00 dentro de uma transação e o primeiro <code>UPDATE</code> falha:',
+   out:"ERROR 3819 (HY000): Check constraint 'chk_saldo_nao_negativo' is violated.",
+   q:'O que é verdade sobre a transação nesse ponto?',
+   o:[O('Só o comando falhou; a transação continua aberta e precisa de um <code>ROLLBACK</code> explícito.',1),O('Toda a transação foi desfeita automaticamente.'),O('A transação foi confirmada com o que deu certo.'),O('A conexão foi encerrada pelo servidor.')],
+   why:'Esse erro desfaz apenas o comando que falhou. Se você esquecer o <code>ROLLBACK</code>, a transação segue aberta e pode manter travas sobre as linhas.'},
+  {stem:'Suas contas estão em <b>'+m(c1-300)+'</b> (Conta 1) e <b>'+m(c2+300)+'</b> (Conta 2). Você executa:',
+   out:"START TRANSACTION;\nUPDATE contas_loja SET saldo = saldo + 150.00 WHERE id_conta = 1;\nSAVEPOINT apos_deposito;\nUPDATE contas_loja SET saldo = saldo - 400.00 WHERE id_conta = 2;\nROLLBACK TO apos_deposito;\nCOMMIT;",
+   q:'Quais são os saldos finais?',
+   o:[O('Conta 1 = '+m(c1-150)+' e Conta 2 = '+m(c2+300),1),O('Conta 1 = '+m(c1-300)+' e Conta 2 = '+m(c2+300)+' (tudo foi desfeito)'),O('Conta 1 = '+m(c1-150)+' e Conta 2 = '+m(c2-100)+' (nada foi desfeito)'),O('Conta 1 = '+m(c1-300)+' e Conta 2 = '+m(c2-100))],
+   why:'<code>ROLLBACK TO apos_deposito</code> desfaz só o que veio depois do ponto de salvamento (os R$ 400,00 retirados da Conta 2). O depósito de R$ 150,00 foi mantido e confirmado pelo <code>COMMIT</code>.'}
+  ];
+  var P4=[
+  {stem:'Na sua base há <b>'+x.canc.toLocaleString('pt-BR')+'</b> vendas <code>CANCELADA</code>. O Relatório 1 soma <code>valor_total</code> por categoria sem olhar o <code>status_venda</code>.',
+   q:'Quais status estão inflando o faturamento?',
+   o:[O('<code>CANCELADA</code> e <code>PENDENTE</code>: só <code>CONCLUIDA</code> é receita de fato.',1),O('Apenas <code>CANCELADA</code>.'),O('Apenas <code>PENDENTE</code>.'),O('Nenhum: todos os status entram no faturamento.')],
+   why:'Venda cancelada não gerou dinheiro, e venda pendente ainda não gerou. O relatório correto filtra <code>status_venda = \'CONCLUIDA\'</code>.'},
+  {stem:'O Relatório 1 corrigido precisa mostrar só as categorias com <b>mais de 4.500 vendas concluídas</b>:',
+   out:"SELECT p.categoria, COUNT(v.id_venda) AS qtd_vendas, SUM(v.valor_total) AS total\nFROM vendas v INNER JOIN produtos p ON v.id_produto = p.id_produto\nWHERE v.status_venda = 'CONCLUIDA'\nGROUP BY p.categoria\nHAVING COUNT(v.id_venda) > 4500;",
+   q:'Por que o filtro de status fica no <code>WHERE</code> e o de quantidade no <code>HAVING</code>?',
+   o:[O('O <code>WHERE</code> filtra linhas antes de agrupar; o <code>HAVING</code> filtra grupos depois de calcular o <code>COUNT</code>.',1),O('É só uma convenção de estilo: trocar um pelo outro dá o mesmo resultado.'),O('O <code>HAVING</code> é mais rápido que o <code>WHERE</code> em qualquer caso.'),O('O <code>WHERE</code> não aceita texto, como \'CONCLUIDA\'.')],
+   why:'O <code>COUNT</code> só existe depois que as linhas são agrupadas, então só o <code>HAVING</code> consegue filtrar por ele. O status é filtrado antes, no <code>WHERE</code>.'},
+  {stem:'Na sua base, a categoria <b>Hardware</b> tem <b>'+x.hw.toLocaleString('pt-BR')+'</b> vendas <code>CONCLUIDA</code>. O relatório de faturamento por categoria só mantém categorias com <code>HAVING COUNT(v.id_venda) &gt; 4500</code> (contando apenas vendas concluídas).',
+   q:'A categoria Hardware aparece no resultado?',
+   o:x.hwEntra?[O('Sim, porque '+x.hw.toLocaleString('pt-BR')+' é maior que 4.500.',1),O('Não, porque o <code>HAVING</code> só aceita igualdade.'),O('Não, porque Hardware é um produto, e não uma categoria.'),O('Sim, porque o <code>HAVING</code> ignora o número que você escreveu.')]
+              :[O('Não, porque '+x.hw.toLocaleString('pt-BR')+' não é maior que 4.500.',1),O('Sim, porque toda categoria aparece no relatório.'),O('Sim, porque o <code>HAVING</code> usa &gt;= e não &gt;.'),O('Não, porque Hardware é um produto, e não uma categoria.')],
+   why:'O <code>HAVING COUNT(...) &gt; 4500</code> só mantém grupos com mais de 4.500 vendas concluídas. A contagem da sua base é '+x.hw.toLocaleString('pt-BR')+', então Hardware '+(x.hwEntra?'passa':'não passa')+' no filtro.'},
+  {stem:'O gerente pediu quantas compras cada cliente fez, incluindo os que nunca compraram. Um colega escreveu a consulta abaixo e o resultado mostrou <b>1</b> para os clientes 996 a 1001, que nunca compraram:',
+   out:"SELECT c.id_cliente, c.nome, COUNT(*) AS total_compras\nFROM clientes c LEFT JOIN vendas v ON c.id_cliente = v.id_cliente\nWHERE c.id_cliente >= 995 GROUP BY c.id_cliente, c.nome;\n\n| id_cliente | nome         | total_compras |\n|        996 | Cliente 0996 |             1 |\n|        997 | Cliente 0997 |             1 |",
+   q:'Por que aparece 1 em vez de 0, e qual é a correção?',
+   o:[O('O <code>COUNT(*)</code> conta a linha que o <code>LEFT JOIN</code> gera mesmo sem venda; a correção é <code>COUNT(v.id_venda)</code>, que ignora <code>NULL</code>.',1),O('O <code>LEFT JOIN</code> está errado; trocar por <code>INNER JOIN</code> resolve.'),O('O <code>GROUP BY</code> duplica as linhas; tirar o <code>GROUP BY</code> resolve.'),O('O MySQL sempre mostra 1 como valor mínimo do <code>COUNT</code>.')],
+   why:'No <code>LEFT JOIN</code>, o cliente sem venda aparece com colunas de <code>vendas</code> em <code>NULL</code>. <code>COUNT(*)</code> conta a linha; <code>COUNT(v.id_venda)</code> conta só valores não nulos, e dá 0.'},
+  {stem:'Você quer um relatório de compras por cliente e os clientes 996 a 1001 (que nunca compraram) <b>precisam aparecer</b> com 0 compras.',
+   q:'Qual junção faria esses clientes <b>sumirem</b> do resultado?',
+   o:[O('<code>INNER JOIN</code> entre <code>clientes</code> e <code>vendas</code>: só sobram clientes que têm venda.',1),O('<code>LEFT JOIN</code> de <code>clientes</code> para <code>vendas</code>.'),O('<code>LEFT JOIN</code> de <code>clientes</code> para <code>vendas</code>, com <code>COUNT(v.id_venda)</code>.'),O('Nenhuma: nenhuma junção remove clientes.')],
+   why:'O <code>INNER JOIN</code> só devolve linhas com correspondência nas duas tabelas. Para manter quem não tem venda, use <code>LEFT JOIN</code>.'},
+  {stem:'Você precisa listar apenas os clientes que <b>nunca compraram</b> (id, nome e cidade).',
+   q:'Qual consulta faz isso?',
+   o:[O("<code class=\"blk\">SELECT c.id_cliente, c.nome, c.cidade\nFROM clientes c\nLEFT JOIN vendas v ON c.id_cliente = v.id_cliente\nWHERE v.id_venda IS NULL;</code></pre>",1),O("<code class=\"blk\">SELECT c.id_cliente, c.nome, c.cidade\nFROM clientes c\nINNER JOIN vendas v ON c.id_cliente = v.id_cliente\nWHERE v.id_venda IS NULL;</code>"),O("<code class=\"blk\">SELECT c.id_cliente, c.nome, c.cidade\nFROM clientes c\nLEFT JOIN vendas v ON c.id_cliente = v.id_cliente\nWHERE v.id_venda IS NOT NULL;</code>"),O("<code class=\"blk\">SELECT c.id_cliente, c.nome, c.cidade\nFROM clientes c\nWHERE c.id_cliente IS NULL;</code>")],
+   why:'O <code>LEFT JOIN</code> mantém todos os clientes, e <code>v.id_venda IS NULL</code> deixa só os que não casaram com nenhuma venda. Com <code>INNER JOIN</code> não sobraria nada, e <code>IS NOT NULL</code> traz os que compraram.'},
+  {stem:'Seu Kit Especial (produto 51) custa <b>'+brl(x.kit)+'</b>. A média geral de preços da sua tabela <code>produtos</code> é <b>'+brl(x.media)+'</b>. Você roda:',
+   out:"SELECT id_produto, nome, preco FROM produtos\nWHERE preco > (SELECT AVG(preco) FROM produtos)\nORDER BY preco DESC;",
+   q:'O Kit 51 aparece nessa lista?',
+   o:x.kitEntra?[O('Sim, porque '+brl(x.kit)+' é maior que a média de '+brl(x.media)+'.',1),O('Não, porque a subquery só considera os 50 produtos originais.'),O('Não, porque a subquery devolve mais de um valor.'),O('Sim, porque todo produto cadastrado por último entra.')]
+               :[O('Não, porque '+brl(x.kit)+' é menor que a média de '+brl(x.media)+'.',1),O('Sim, porque a subquery só considera produtos novos.'),O('Sim, porque todo produto cadastrado por último entra.'),O('Não, porque a subquery devolve mais de um valor.')],
+   why:'A subquery calcula uma média única (inclusive com o Kit 51), e a consulta de fora compara o preço de cada produto com ela. O Kit '+(x.kitEntra?'está acima da média e aparece':'está abaixo da média e não aparece')+'.'},
+  {stem:'Para o ranking de cidades em 2025, um colega escreveu <code>WHERE YEAR(v.data_venda) = 2025</code>. Você prefere esta versão:',
+   out:"WHERE v.data_venda >= '2025-01-01'\n  AND v.data_venda <  '2026-01-01'",
+   q:'Por que a versão por intervalo é a melhor?',
+   o:[O('Ela devolve o mesmo resultado e permite que um índice em <code>data_venda</code> seja usado; a função <code>YEAR()</code> sobre a coluna impede isso.',1),O('Porque <code>YEAR()</code> não existe no MySQL 8.'),O('Porque o intervalo devolve mais linhas que o <code>YEAR()</code>.'),O('Porque o intervalo é mais curto de digitar.')],
+   why:'Aplicar função à coluna obriga o MySQL a calcular linha por linha. Comparar a coluna "crua" com um intervalo permite usar o índice. A isso se chama consulta <i>sargable</i>.'}
+  ];
+  return [{id:'p1',name:'Parte 1 · Segurança e integridade',list:P1},{id:'p3',name:'Parte 3 · Transações',list:P3},{id:'p4',name:'Parte 4 · Consultas',list:P4}];
+}
+function buildQuiz(nome,d){
+  var rnd=mulberry32(cyrb53(SALT+'|seed|'+norm(nome)+'|'+pad2(d)));
+  var out=[];
+  BANK(ctxFor(d)).forEach(function(part){
+    shuffle(part.list,rnd).forEach(function(q){
+      out.push({part:part.name,stem:q.stem,out:q.out,q:q.q,why:q.why,o:shuffle(q.o,rnd)});
+    });
+  });
+  return out;
+}
+if(typeof module!=='undefined'){module.exports={buildQuiz:buildQuiz,makeCode:makeCode,norm:norm,ctxFor:ctxFor,BANK:BANK,cyrb53:cyrb53};}
+
+/* ======================= INTERFACE ======================= */
+if(typeof document!=='undefined'){(function(){
+var $=function(i){return document.getElementById(i);};
+var S={nome:'',d:0,turma:'',qs:[],i:0,score:0,wrong:[],t0:0,done:false};
+function show(id){['s-start','s-quiz','s-end'].forEach(function(s){$(s).classList.toggle('hide',s!==id);});window.scrollTo(0,0);}
+$('go').onclick=function(){
+  var nome=$('nome').value.trim(),dg=$('dig').value.trim(),turma=$('turma').value.trim();
+  if(nome.split(/\s+/).length<2){$('err').textContent='Digite seu nome completo (nome e sobrenome).';return;}
+  if(!/^\d{2}$/.test(dg)){$('err').textContent='Digite os 2 últimos dígitos da matrícula, com dois algarismos (exemplo: 07).';return;}
+  $('err').textContent='';
+  S.nome=nome;S.d=parseInt(dg,10);S.turma=turma;S.qs=buildQuiz(nome,S.d);S.i=0;S.score=0;S.wrong=[];S.t0=Date.now();
+  show('s-quiz');render();
+};
+function render(){
+  var q=S.qs[S.i],n=S.qs.length;
+  $('m-part').textContent=q.part;$('m-count').textContent='Pergunta '+(S.i+1)+' de '+n;
+  $('bar').style.width=(S.i/n*100)+'%';
+  var h='<span class="tag">'+q.part.split(' · ')[0]+'</span><p>'+q.stem+'</p>';
+  if(q.out)h+='<pre><code>'+q.out.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</code></pre>';
+  h+='<p><b>'+q.q+'</b></p><div class="opts">';
+  q.o.forEach(function(o,k){h+='<button class="opt" data-k="'+k+'">'+o.t+'</button>';});
+  h+='</div><div id="fb"></div>';
+  $('q').innerHTML=h;$('next').classList.add('hide');
+  $('next').textContent=(S.i===n-1)?'Ver resultado':'Próxima';
+  Array.prototype.forEach.call($('q').querySelectorAll('.opt'),function(b){b.onclick=function(){answer(parseInt(b.getAttribute('data-k'),10));};});
+}
+function answer(k){
+  var q=S.qs[S.i],ok=q.o[k].ok;
+  Array.prototype.forEach.call($('q').querySelectorAll('.opt'),function(b,j){
+    b.disabled=true;
+    if(q.o[j].ok)b.classList.add('ok');else if(j===k)b.classList.add('bad');else b.classList.add('dim');
+  });
+  if(ok)S.score++;else S.wrong.push({q:q,pick:q.o[k].t});
+  $('fb').innerHTML='<div class="fb '+(ok?'':'bad')+'"><b class="t">'+(ok?'Correto.':'Não foi dessa vez.')+'</b>'+q.why+'</div>';
+  $('next').classList.remove('hide');$('next').focus();
+}
+$('next').onclick=function(){S.i++;if(S.i>=S.qs.length)finish();else{render();window.scrollTo(0,0);}};
+function finish(){
+  var n=S.qs.length,pct=Math.round(S.score/n*100),min=Math.max(1,Math.round((Date.now()-S.t0)/60000));
+  var code=makeCode(S.nome,S.d,S.score);
+  $('r-score').textContent=S.score+' / '+n+' ('+pct+'%)';
+  $('r-sub').textContent='Tempo: cerca de '+min+' min.';
+  $('r-code').textContent=code;
+  $('r-who').textContent='Nome: '+S.nome+' · Matrícula (2 últimos dígitos): '+pad2(S.d)+(S.turma?' · Turma: '+S.turma:'');
+  var h='';
+  if(!S.wrong.length)h='<p>Você acertou tudo. Nada a revisar.</p>';
+  S.wrong.forEach(function(w){
+    h+='<div class="rev"><p class="muted">'+w.q.part+'</p><p>'+w.q.stem+'</p><p><b>'+w.q.q+'</b></p>'+
+       '<p class="muted">Sua resposta:</p><div class="opt bad" style="cursor:default">'+w.pick+'</div>'+
+       '<p class="muted">Resposta certa:</p><div class="opt ok" style="cursor:default">'+w.q.o.filter(function(o){return o.ok;})[0].t+'</div>'+
+       '<div class="fb">'+w.q.why+'</div></div>';
+  });
+  $('r-rev').innerHTML=h;$('bar').style.width='100%';show('s-end');
+}
+$('copy').onclick=function(){var t=$('r-code').textContent;if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){$('copy').textContent='Copiado';});}else{var r=document.createRange();r.selectNodeContents($('r-code'));var s=getSelection();s.removeAllRanges();s.addRange(r);}};
+window.addEventListener('beforeunload',function(e){if(S.qs.length&&S.i<S.qs.length&&!$('s-quiz').classList.contains('hide')){e.preventDefault();e.returnValue='';}});
+})();}
+</script>
+</body>
+</html>

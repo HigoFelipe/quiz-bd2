@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Verificador — Quiz BD II (professor)</title>
+<style>
+:root{--ink:#1f2937;--muted:#6b7280;--green:#0f6b3a;--line:#d1d5db;--bad:#b42318}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f8;color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+header{background:var(--green);color:#fff;padding:14px 20px}
+main{max-width:640px;margin:0 auto;padding:20px 16px 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin-bottom:16px}
+label{display:block;font-weight:600;margin:14px 0 4px}
+input{width:100%;padding:10px 12px;font-size:16px;border:1px solid var(--line);border-radius:8px}
+button{background:var(--green);color:#fff;border:0;border-radius:8px;padding:11px 20px;font:inherit;font-weight:600;cursor:pointer;margin-top:16px}
+.res{margin-top:16px;padding:12px 14px;border-radius:8px;font-weight:600}
+.ok{background:#e6f4ea;color:var(--green)} .no{background:#fdecea;color:var(--bad)}
+.muted{color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<header><b>Verificador de código — Quiz de Banco de Dados II</b></header>
+<main>
+<div class="card">
+  <p>Digite exatamente o que o aluno entregou. O verificador recalcula o código e diz se confere e qual foi a nota.</p>
+  <label for="nome">Nome completo (como o aluno digitou no quiz)</label>
+  <input id="nome" autocomplete="off">
+  <label for="dig">2 últimos dígitos da matrícula</label>
+  <input id="dig" maxlength="2" inputmode="numeric" autocomplete="off">
+  <label for="cod">Código de resultado</label>
+  <input id="cod" autocomplete="off" placeholder="BD2-07-XXXXXXX">
+  <button id="go">Verificar</button>
+  <div id="res"></div>
+  <p class="muted">Maiúsculas, minúsculas, acentos e espaços extras no nome não importam. Mudar uma letra do nome ou dos dígitos invalida o código.</p>
+</div>
+</main>
+<script>
+/* Núcleo igual ao do index.html: se mudar o SALT lá, mude aqui. */
+var SALT='ifma-pinheiro-bd2-2026', TOTAL=24;
+function cyrb53(str,seed){seed=seed||0;var h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(var i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}
+ h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0);}
+function norm(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();}
+function pad2(n){return (n<10?'0':'')+n;}
+function makeCode(nome,dig,score){var h=cyrb53(SALT+'|'+norm(nome)+'|'+pad2(dig)+'|'+score).toString(36).toUpperCase();return 'BD2-'+pad2(dig)+'-'+h.slice(-7).padStart(7,'0');}
+document.getElementById('go').onclick=function(){
+  var nome=document.getElementById('nome').value,dg=document.getElementById('dig').value.trim(),cod=document.getElementById('cod').value.trim().toUpperCase(),r=document.getElementById('res');
+  if(!nome.trim()||!/^\d{2}$/.test(dg)||!cod){r.className='res no';r.textContent='Preencha nome, dois dígitos e o código.';return;}
+  for(var s=0;s<=TOTAL;s++){if(makeCode(nome,parseInt(dg,10),s)===cod){r.className='res ok';r.textContent='Código válido. Acertos: '+s+' de '+TOTAL+' ('+Math.round(s/TOTAL*100)+'%).';return;}}
+  r.className='res no';r.textContent='Código NÃO confere com esse nome e esses dígitos.';
+};
+</script>
+</body>
+</html>
